@@ -1,0 +1,90 @@
+{
+  "Function (AAPCS64 prologue/epilogue)": {
+    "prefix": "func",
+    "body": [
+      "\t.text",
+      "\t.global ${1:name}",
+      "\t.type ${1:name}, @function",
+      "${1:name}:",
+      "\tstp\tx29, x30, [sp, #-16]!",
+      "\tmov\tx29, sp",
+      "\t$0",
+      "\tldp\tx29, x30, [sp], #16",
+      "\tret",
+      "\t.size ${1:name}, .-${1:name}"
+    ],
+    "description": "Function prologue/epilogue with frame-pointer linkage."
+  },
+  "Function (PAC-protected prologue/epilogue)": {
+    "prefix": "func-pac",
+    "body": [
+      "\t.text",
+      "\t.global ${1:name}",
+      "\t.type ${1:name}, @function",
+      "${1:name}:",
+      "\tpaciasp",
+      "\tstp\tx29, x30, [sp, #-16]!",
+      "\tmov\tx29, sp",
+      "\t$0",
+      "\tldp\tx29, x30, [sp], #16",
+      "\tautiasp",
+      "\tret",
+      "\t.size ${1:name}, .-${1:name}"
+    ],
+    "description": "Function with pointer-authentication prologue (paciasp/autiasp)."
+  },
+  "Linux syscall": {
+    "prefix": "syscall",
+    "body": [
+      "\tmov\tx8, #${1:64}\t// ${2:write}",
+      "\tsvc\t#0"
+    ],
+    "description": "Linux syscall via SVC. Syscall number in x8, args in x0–x5, return in x0."
+  },
+  "Exit (Linux)": {
+    "prefix": "exit",
+    "body": [
+      "\tmov\tx0, #${1:0}",
+      "\tmov\tx8, #93\t// exit",
+      "\tsvc\t#0"
+    ],
+    "description": "Call exit(2) with status."
+  },
+  "Load 64-bit address (ADRP + ADD)": {
+    "prefix": "ladr",
+    "body": [
+      "\tadrp\t${1:x0}, ${2:symbol}",
+      "\tadd\t${1:x0}, ${1:x0}, :lo12:${2:symbol}"
+    ],
+    "description": "Page+offset materialization of a symbol address."
+  },
+  "Load 64-bit constant via MOVZ/MOVK": {
+    "prefix": "lconst",
+    "body": [
+      "\tmovz\t${1:x0}, #${2:0x0000}, lsl #0",
+      "\tmovk\t${1:x0}, #${3:0x0000}, lsl #16",
+      "\tmovk\t${1:x0}, #${4:0x0000}, lsl #32",
+      "\tmovk\t${1:x0}, #${5:0x0000}, lsl #48"
+    ],
+    "description": "Materialize a full 64-bit immediate."
+  },
+  "Spinlock acquire (LDAXR/STXR loop)": {
+    "prefix": "spinlock",
+    "body": [
+      "1:\tldaxr\t${1:w1}, [${2:x0}]",
+      "\tcbnz\t${1:w1}, 1b",
+      "\tmov\t${1:w1}, #1",
+      "\tstxr\t${3:w2}, ${1:w1}, [${2:x0}]",
+      "\tcbnz\t${3:w2}, 1b"
+    ],
+    "description": "Acquire a spinlock with LL/SC primitives."
+  },
+  "GOT-relative load": {
+    "prefix": "gotld",
+    "body": [
+      "\tadrp\t${1:x0}, :got:${2:symbol}",
+      "\tldr\t${1:x0}, [${1:x0}, :got_lo12:${2:symbol}]"
+    ],
+    "description": "Load a symbol address through the GOT (PIC code)."
+  }
+}

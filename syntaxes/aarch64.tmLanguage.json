@@ -1,0 +1,303 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ARM64 Assembly",
+  "scopeName": "source.asm.aarch64",
+  "fileTypes": ["s", "S"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#preprocessor" },
+    { "include": "#labels" },
+    { "include": "#directives" },
+    { "include": "#conditional-branches" },
+    { "include": "#mnemonics" },
+    { "include": "#registers" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.asm.aarch64",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.line.number-sign.asm.aarch64",
+          "match": "(?<!\\S)(?:@|;).*$"
+        },
+        {
+          "name": "comment.block.asm.aarch64",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.asm.aarch64",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.asm.aarch64",
+              "match": "\\\\(x[0-9A-Fa-f]{1,2}|[0-7]{1,3}|.)"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.asm.aarch64",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.asm.aarch64",
+              "match": "\\\\(x[0-9A-Fa-f]{1,2}|[0-7]{1,3}|.)"
+            }
+          ]
+        }
+      ]
+    },
+    "preprocessor": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.asm.aarch64",
+          "match": "^\\s*#\\s*(include|define|undef|if|ifdef|ifndef|else|elif|endif|pragma|error|warning|line)\\b.*$",
+          "captures": {
+            "1": { "name": "keyword.control.preprocessor.asm.aarch64" }
+          }
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "name": "entity.name.function.label.asm.aarch64",
+          "match": "^\\s*([A-Za-z_\\.\\$][\\w\\.\\$]*)\\s*:",
+          "captures": {
+            "1": { "name": "entity.name.function.label.asm.aarch64" }
+          }
+        },
+        {
+          "name": "entity.name.label.local.asm.aarch64",
+          "match": "^\\s*([0-9]+)\\s*:",
+          "captures": {
+            "1": { "name": "entity.name.label.local.asm.aarch64" }
+          }
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.section.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(text|data|bss|rodata|section|pushsection|popsection|previous|subsection)\\b"
+        },
+        {
+          "name": "keyword.control.directive.symbol.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(globa?l|local|extern|weak|weakref|hidden|protected|internal|type|size|comm|lcomm|common|symver)\\b"
+        },
+        {
+          "name": "keyword.control.directive.data.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(byte|hword|2byte|short|word|4byte|long|int|quad|8byte|octa|ascii|asciz|string|string8|string16|float|single|double|dc(?:\\.[bwldqs])?|ds(?:\\.[bwldqs])?|zero|skip|space|fill|tfloat)\\b"
+        },
+        {
+          "name": "keyword.control.directive.align.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(align|balign|balignw|balignl|p2align|p2alignw|p2alignl|org)\\b"
+        },
+        {
+          "name": "keyword.control.directive.macro.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(macro|endm|exitm|purgem|altmacro|noaltmacro|rept|endr|irp|irpc)\\b"
+        },
+        {
+          "name": "keyword.control.directive.conditional.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(if|ifdef|ifndef|ifeq|ifne|ifge|ifgt|ifle|iflt|ifc|ifnc|ifb|ifnb|else|elseif|endif)\\b"
+        },
+        {
+          "name": "keyword.control.directive.set.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(equ|equiv|set|eqv)\\b"
+        },
+        {
+          "name": "keyword.control.directive.debug.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(file|loc|ident|cfi_[A-Za-z_]+|debug_[A-Za-z_]+|line)\\b"
+        },
+        {
+          "name": "keyword.control.directive.arch.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])\\.(arch|arch_extension|cpu|fpu|inst|inst\\.n|inst\\.w|tlsdescseq|unreq|req)\\b"
+        },
+        {
+          "name": "keyword.control.directive.other.asm.aarch64",
+          "match": "(?<![\\w\\.])\\.[A-Za-z_][\\w]*\\b"
+        }
+      ]
+    },
+    "conditional-branches": {
+      "patterns": [
+        {
+          "name": "keyword.mnemonic.branch.conditional.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])b\\.(eq|ne|cs|hs|cc|lo|mi|pl|vs|vc|hi|ls|ge|lt|gt|le|al|nv)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.branch.conditional.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(cbz|cbnz|tbz|tbnz)\\b"
+        }
+      ]
+    },
+    "mnemonics": {
+      "patterns": [
+        {
+          "name": "keyword.mnemonic.branch.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(b|bl|br|blr|braa|braaz|brab|brabz|blraa|blraaz|blrab|blrabz|ret|reta|retb|eret|eretaa|eretab)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.system.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(svc|hvc|smc|brk|hlt|dcps1|dcps2|dcps3|nop|yield|sev|sevl|wfe|wfi|esb|psb|csdb|dmb|dsb|isb|sb|tsb|clrex|sys|sysl|ic|dc|at|tlbi|msr|mrs|cfinv|axflag|xaflag)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.load-store.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(ldr|ldrb|ldrh|ldrsb|ldrsh|ldrsw|ldur|ldurb|ldurh|ldursb|ldursh|ldursw|ldtr|ldtrb|ldtrh|ldtrsb|ldtrsh|ldtrsw|ldp|ldpsw|ldnp|str|strb|strh|stur|sturb|sturh|sttr|sttrb|sttrh|stp|stnp|ldxr|ldxrb|ldxrh|ldxp|ldaxr|ldaxrb|ldaxrh|ldaxp|ldar|ldarb|ldarh|ldlar|ldlarb|ldlarh|stxr|stxrb|stxrh|stxp|stlxr|stlxrb|stlxrh|stlxp|stlr|stlrb|stlrh|stllr|stllrb|stllrh|prfm|prfum|cas|casa|casl|casal|casb|casab|caslb|casalb|cash|casah|caslh|casalh|casp|caspa|caspl|caspal|ldadd|ldclr|ldeor|ldset|ldsmax|ldsmin|ldumax|ldumin|swp|stadd|stclr|steor|stset|stsmax|stsmin|stumax|stumin)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.arithmetic.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(add|adds|adc|adcs|sub|subs|sbc|sbcs|neg|negs|ngc|ngcs|cmp|cmn|mul|mneg|madd|msub|smaddl|smsubl|smnegl|smull|smulh|smulhi|umaddl|umsubl|umnegl|umull|umulh|sdiv|udiv|crc32b|crc32h|crc32w|crc32x|crc32cb|crc32ch|crc32cw|crc32cx)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.logical.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(and|ands|orr|orn|eor|eon|bic|bics|tst|mvn|lsl|lsr|asr|ror|lslv|lsrv|asrv|rorv|clz|cls|rbit|rev|rev16|rev32|rev64|extr)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.bitfield.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(bfm|sbfm|ubfm|bfi|bfxil|sbfx|sbfiz|ubfx|ubfiz|sxtb|sxth|sxtw|uxtb|uxth|uxtw)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.move.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(mov|movk|movn|movz|adr|adrp)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.conditional.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(csel|csinc|csinv|csneg|cset|csetm|cinc|cinv|cneg|ccmp|ccmn)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.float.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(fmov|fadd|fsub|fmul|fdiv|fmadd|fmsub|fnmadd|fnmsub|fnmul|fcmp|fcmpe|fccmp|fccmpe|fcsel|fabs|fneg|fsqrt|frecpe|frecps|frsqrte|frsqrts|fcvt|fcvtas|fcvtau|fcvtms|fcvtmu|fcvtns|fcvtnu|fcvtps|fcvtpu|fcvtzs|fcvtzu|fjcvtzs|scvtf|ucvtf|frintn|frintp|frintm|frintz|frintx|frinta|frinti|fminnm|fmaxnm|fmin|fmax|fminnmp|fmaxnmp|fminp|fmaxp)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.simd.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(ld1|ld1r|ld2|ld2r|ld3|ld3r|ld4|ld4r|st1|st2|st3|st4|dup|ins|umov|smov|ext|tbl|tbx|trn1|trn2|uzp1|uzp2|zip1|zip2|xtn|xtn2|sqxtn|sqxtn2|uqxtn|uqxtn2|sqxtun|sqxtun2|saddw|saddw2|uaddw|uaddw2|ssubw|ssubw2|usubw|usubw2|saddl|saddl2|uaddl|uaddl2|ssubl|ssubl2|usubl|usubl2|addhn|addhn2|raddhn|raddhn2|subhn|subhn2|rsubhn|rsubhn2|abs|sqabs|neg|sqneg|cnt|not|cmeq|cmge|cmgt|cmhi|cmhs|cmlt|cmle|cmtst|fcmeq|fcmge|fcmgt|fcmle|fcmlt)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.crypto.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(aese|aesd|aesmc|aesimc|sha1c|sha1p|sha1m|sha1h|sha1su0|sha1su1|sha256h|sha256h2|sha256su0|sha256su1|sha512h|sha512h2|sha512su0|sha512su1|sm3partw1|sm3partw2|sm3ss1|sm3tt1a|sm3tt1b|sm3tt2a|sm3tt2b|sm4e|sm4ekey|pmull|pmull2|pmul)\\b"
+        },
+        {
+          "name": "keyword.mnemonic.pointer-auth.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(paciasp|pacibsp|pacia|pacib|paciza|pacizb|paciza|pacda|pacdb|pacdza|pacdzb|pacga|autiasp|autibsp|autia|autib|autiza|autizb|autda|autdb|autdza|autdzb|xpaci|xpacd|xpaclri)\\b"
+        }
+      ]
+    },
+    "registers": {
+      "patterns": [
+        {
+          "name": "storage.register.general.64.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(x(?:[0-9]|[12][0-9]|30)|xzr|sp|lr|fp)(?![\\w\\.])"
+        },
+        {
+          "name": "storage.register.general.32.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(w(?:[0-9]|[12][0-9]|30)|wzr|wsp)(?![\\w\\.])"
+        },
+        {
+          "name": "storage.register.simd.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(v(?:[0-9]|[12][0-9]|3[01]))\\.([0-9]+[bhsd])(?![\\w\\.])",
+          "captures": {
+            "1": { "name": "storage.register.simd.asm.aarch64" },
+            "2": { "name": "storage.register.simd.arrangement.asm.aarch64" }
+          }
+        },
+        {
+          "name": "storage.register.simd.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(v(?:[0-9]|[12][0-9]|3[01]))(?:\\.([bhsd]))?(?![\\w\\.])",
+          "captures": {
+            "1": { "name": "storage.register.simd.asm.aarch64" },
+            "2": { "name": "storage.register.simd.arrangement.asm.aarch64" }
+          }
+        },
+        {
+          "name": "storage.register.float.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])([bhsdq](?:[0-9]|[12][0-9]|3[01]))(?![\\w\\.])"
+        },
+        {
+          "name": "storage.register.system.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(pc|elr|spsr|nzcv|fpcr|fpsr|tpidr_el[0-3]|sctlr_el[1-3]|cpacr_el1|ttbr[01]_el[123]|tcr_el[123]|mair_el[123]|vbar_el[1-3]|esr_el[1-3]|far_el[1-3]|cntfrq_el0|cntvct_el0|midr_el1|mpidr_el1|currentel|daif|spsel|pan|uao|dit|ssbs|tco)(?![\\w\\.])"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.immediate.asm.aarch64",
+          "match": "#-?(?:0x[0-9A-Fa-f]+|0b[01]+|[0-9]+(?:\\.[0-9]+(?:[eE][+-]?[0-9]+)?)?)",
+          "captures": {
+            "0": { "name": "constant.numeric.immediate.asm.aarch64" }
+          }
+        },
+        {
+          "name": "constant.numeric.hex.asm.aarch64",
+          "match": "(?<![\\w\\.])0x[0-9A-Fa-f]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.asm.aarch64",
+          "match": "(?<![\\w\\.])0b[01]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.asm.aarch64",
+          "match": "(?<![\\w\\.])-?[0-9]+\\.[0-9]+(?:[eE][+-]?[0-9]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.asm.aarch64",
+          "match": "(?<![\\w\\.])-?[0-9]+\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.shift.asm.aarch64",
+          "match": "(?i)(?<![\\w\\.])(lsl|lsr|asr|ror|msl|uxtb|uxth|uxtw|uxtx|sxtb|sxth|sxtw|sxtx)(?![\\w\\.])"
+        },
+        {
+          "name": "keyword.operator.reloc.asm.aarch64",
+          "match": "(?i):(lo12|hi12|abs_g[0-3](?:_nc|_s)?|got|got_lo12|gotpage_lo15|tlsdesc|tlsdesc_lo12|tlsgd|tlsgd_lo12|tlsld|tlsldm|tlsldm_lo12|gottprel|gottprel_lo12|tprel|tprel_lo12|tprel_hi12|tprel_lo12_nc|dtprel|dtprel_lo12|dtprel_hi12|dtprel_lo12_nc):"
+        },
+        {
+          "name": "keyword.operator.arithmetic.asm.aarch64",
+          "match": "[+\\-*/%]"
+        },
+        {
+          "name": "keyword.operator.bitwise.asm.aarch64",
+          "match": "[&|^~]|<<|>>"
+        },
+        {
+          "name": "punctuation.separator.asm.aarch64",
+          "match": "[,]"
+        },
+        {
+          "name": "punctuation.section.brackets.asm.aarch64",
+          "match": "[\\[\\]]"
+        },
+        {
+          "name": "punctuation.section.braces.asm.aarch64",
+          "match": "[\\{\\}]"
+        },
+        {
+          "name": "punctuation.section.parens.asm.aarch64",
+          "match": "[\\(\\)]"
+        },
+        {
+          "name": "keyword.operator.writeback.asm.aarch64",
+          "match": "!"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "arm64-asm",
+  "displayName": "ARM64 Assembly (AArch64)",
+  "description": "Rich language support for ARM64 / AArch64 GNU assembler: hover docs, navigation, completion, diagnostics, inlay hints",
+  "version": "0.4.2",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": ["Programming Languages", "Snippets", "Linters"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onLanguage:arm64-asm"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "arm64-asm",
+        "aliases": ["ARM64 Assembly", "AArch64 Assembly", "arm64-asm"],
+        "extensions": [".s", ".S"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "arm64-asm",
+        "scopeName": "source.asm.aarch64",
+        "path": "./syntaxes/aarch64.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "arm64-asm",
+        "path": "./snippets/aarch64.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[arm64-asm]": {
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "off",
+          "strings": "off"
+        },
+        "editor.suggestOnTriggerCharacters": true,
+        "editor.acceptSuggestionOnEnter": "on",
+        "editor.tabSize": 8,
+        "editor.insertSpaces": false
+      }
+    },
+    "configuration": {
+      "title": "ARM64 Assembly",
+      "properties": {
+        "arm64-asm.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable static analysis diagnostics."
+        },
+        "arm64-asm.inlayHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inlay hints (stack frame size, syscall names)."
+        },
+        "arm64-asm.inlayHints.syscalls": {
+          "type": "boolean",
+          "default": true,
+          "description": "Annotate `mov x8, #N` with the matching Linux syscall name."
+        },
+        "arm64-asm.inlayHints.stackFrame": {
+          "type": "boolean",
+          "default": true,
+          "description": "Annotate function entry with detected stack frame size."
+        },
+        "arm64-asm.inlayHints.operation": {
+          "type": "boolean",
+          "default": true,
+          "description": "Append a C-style pseudocode comment to each recognized instruction (e.g. `add x0, x1, #1` → `x0 = x1 + 1`)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "package": "npm run build && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.75.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}
